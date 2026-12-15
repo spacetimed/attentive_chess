@@ -2,47 +2,67 @@
 
 A transformer model written from scratch to play Chess ♟️
 
-This repository holds a spirited recreation of the following paper: [Grandmaster-Level Chess Without Search (Ruoss et al. 2024)](https://arxiv.org/abs/2402.04494). Further, I referenced the associated [google-deepmind/searchless_chess](https://github.com/google-deepmind/searchless_chess) repository, and utilized their provided dataset.
+This repository holds a spirited recreation of the following paper: [Grandmaster-Level Chess Without Search (Ruoss et al. 2024)](https://arxiv.org/abs/2402.04494). I referenced the associated [google-deepmind/searchless_chess](https://github.com/google-deepmind/searchless_chess) repository, and I'm using their provided dataset.
 
-To practice the skill of implementing models from research papers, there is **absolutely zero AI output** in this repository. Everything is my own.
+To practice the skill of implementing models from research papers, there is **no AI output** in this repository. Everything written is my own, although I've used models for planning and conceptual help.
 
+**Note:** This README is still a draft, and I'm using it to keep notes as I work through the project.
+
+## Current progress
+
+- [x] Read through and took notes on paper
+- [x] Wrote initial PyTorch Transformer architecture
+- [x] Followed paper/repo to add specific design decisions (SwiGLU, MLP, hyperparams, etc.)
+- [x] Wrote small script to inspect ChessBench record and try DeepMind's bagz reader
+- [ ] Begin tokenizer
 
 ## Dataset
 
-The training dataset comes from [Google Deepmind's searchless-chess](https://github.com/google-deepmind/searchless_chess) repository, using their Action-Value approach (of the three predictors) sourced from Lichess/Stockfish16. For now, I'm only using their 1.2 GB partial training data and test data.
+The training dataset comes from [Google DeepMind's searchless-chess](https://github.com/google-deepmind/searchless_chess) repository, using their Action-Value approach (of the three predictors) sourced from Lichess/Stockfish16. For now, I'm only using their 1.2 GB partial training data and test data.
 
-**FEN record format:**
-1. piece placement date ranks 8...1 (/ separated)
-	white: PNBRQK
-	black: pnbrqk
-	empty square: 1-8 (# of adjacent empty sq)
-2. active color [w|b]
-3. castling: [-KQkq]
-4. en passant: square or -
-5. halfmove clock: fifty move rule
-6. number of fullmoves
+A **FEN record** expresses the current state of a Chess board, and contains the following fields:
 
-79 token input:
-- first 77: FEN serialized
-- move ID
-- bucket K#
-- shift by 1, so [0] ... [move id]
+1. **Piece placement** lists ranks 8 to 1, separated by `/`.
+   - White pieces use `PNBRQK`.
+   - Black pieces use `pnbrqk`.
+   - Digits `1` through `8` count consecutive empty squares.
+2. **Active color** is `w` for White or `b` for Black.
+3. **Castling rights** are listed using the applicable letters from `KQkq`, or `-` if there are none.
+4. The **en passant target** is a square like `e3`, or `-`.
+5. The **halfmove clock** counts halfmoves since the last pawn move or capture to enforce the fifty-move rule.
+6. The **fullmove number** starts at `1` and goes up after each Black move.
+
 
 ## Model
 
-\[
-f_\theta(s,a)\rightarrow P_\theta(z\mid s,a)
-\]
+The model evaluates the probability of a winrate occurring when performing a legal move $\alpha$ on a Chess board with state $s$. Expressed mathematically (where $z$ represents the bin associated with that probability):
 
-token IDs:          [B, 79]
+$$f_\theta(s,a)\rightarrow P_\theta(z\mid s,a)$$
 
 
+**Input**
 
-token embeddings:   [B, 79, D]
-position embeddings:   [79, D]
-combined:           [B, 79, D]
+The model expects a 79 length sequence of token IDs, with the following components and associated lengths:
 
-## Paper notes: *Grandmaster-Level Chess Without Search* (bit of an info dump, sorry)
+```
+[ BOS(1) ][ FEN(77) ][ ACTION(1) ] 
+```
+
+where:
+- `BOS` is the Beginning of Sequence token 
+- `FEN` is a serialized FEN-string depicting a valid Chess board
+- `ACTION` is a legal action (representing a move) to be evaluated by the model
+
+**Output**
+
+The model outputs a $K=128$ length probability vector, where each component represents the predicted probability of that move falling into that win-percentage class. See **Value binning** in the DeepMind paper for a more detailed explanation.
+
+
+## Tokenizer
+
+Currently in-progress!
+
+## My notes on *Grandmaster-Level Chess Without Search* (sorry, it's messy)
 
 - released feb 2024
 - 270m transformer supervised learning

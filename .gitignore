@@ -2,3 +2,5 @@ references/*
 data/**
 __pycache__/
 /notebooks/.ipynb_checkpoints
+/untracked
+/2402.04494v2.pdf
