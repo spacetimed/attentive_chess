@@ -125,7 +125,9 @@ Currently in-progress!
 
 
 
-## References
+## Resources
 
 - https://arxiv.org/pdf/2402.04494v1
 - https://github.com/google-deepmind/searchless_chess
+- https://en.wikipedia.org/wiki/Universal_Chess_Interface
+- https://chessprogramming.org/Algebraic_Chess_Notation
