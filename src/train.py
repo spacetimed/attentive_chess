@@ -27,8 +27,7 @@ CODERS['behavioral_cloning'] = coders.TupleCoder((
 reader = bagz.BagFileReader("../data/action_value-00000-of-02148_data.bag")
 print(len(reader))
 
-# print first feature
-fen, move, win_prob = CODERS["action_value"].decode(reader[0])
-print(fen, move, win_prob)
-
-# try sample pass
+# print first 3 fens
+for i in range(3):
+    fen, move, win_prob = CODERS["action_value"].decode(reader[i])
+    print(fen, move, win_prob)

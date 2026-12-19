@@ -20,18 +20,7 @@ To practice the skill of implementing models from research papers, there is **no
 
 The training dataset comes from [Google DeepMind's searchless-chess](https://github.com/google-deepmind/searchless_chess) repository, using their Action-Value approach (of the three predictors) sourced from Lichess/Stockfish16. For now, I'm only using their 1.2 GB partial training data and test data.
 
-A **FEN record** expresses the current state of a Chess board, and contains the following fields:
-
-1. **Piece placement** lists ranks 8 to 1, separated by `/`.
-   - White pieces use `PNBRQK`.
-   - Black pieces use `pnbrqk`.
-   - Digits `1` through `8` count consecutive empty squares.
-2. **Active color** is `w` for White or `b` for Black.
-3. **Castling rights** are listed using the applicable letters from `KQkq`, or `-` if there are none.
-4. The **en passant target** is a square like `e3`, or `-`.
-5. The **halfmove clock** counts halfmoves since the last pawn move or capture to enforce the fifty-move rule.
-6. The **fullmove number** starts at `1` and goes up after each Black move.
-
+The data contains [FEN records](https://en.wikipedia.org/wiki/Forsyth%E2%80%93Edwards_Notation#Definition) (which express the state of the board using six fields), candidate moves, and Stockfish's estimate winrate for that move.
 
 ## Model
 
@@ -60,7 +49,30 @@ The model outputs a $K=128$ length probability vector, where each component repr
 
 ## Tokenizer
 
-Currently in-progress!
+The data inputted to our model consists of two parts which are both strings: 
+- $s$: FEN state of the board
+- $\alpha$: action to be evaluated 
+
+An example of a state and action is:
+- $s = $ `'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'` (empty board)
+- $a = $ `'e2e4'`
+
+Some other example FEN strings from the training data:
+```
+4r1k1/1p3pp1/p1p3rp/P1Qnq3/1PB5/4P3/5PPP/3R1RK1 b - - 5 27
+4r1k1/6p1/pp4Pp/2pb4/5R2/3P4/PPK5/5R2 w - - 1 30
+r2r2k1/1p3Rpp/p7/6q1/P1Q5/8/2P3PP/5R1K b - - 2 27
+```
+
+The `tokenizer.py` file tokenizes a string $(s,a)$ into a 79 length sequence vector.
+
+**Actions**
+
+To convert an action $a$ into a token, I followed DeepMind's approach of building a 1968-length bi-directional mapping of actions to IDs. 
+
+**State**
+
+To convert a state $s$ into a token,
 
 ## My notes on *Grandmaster-Level Chess Without Search* (sorry, it's messy)
 

@@ -3,11 +3,45 @@ import chess
 class Tokenizer:
     """encode a FEN string and move string into a structured 79-length input vector"""
 
+    # from DeepMind/searchless_chess
+    _CHARACTERS = [
+        '0',
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+        'a',
+        'b',
+        'c',
+        'd',
+        'e',
+        'f',
+        'g',
+        'h',
+        'p',
+        'n',
+        'r',
+        'k',
+        'q',
+        'P',
+        'B',
+        'N',
+        'R',
+        'Q',
+        'K',
+        'w',
+        '.',
+    ]
+
     def __init__(self) -> None:
-        print('hi')
+        self.char_map = {c: i for i,c in enumerate(self._CHARACTERS)}
         self.move_to_id = {}
         self.id_to_move = {}
-
         self._build_move_ids()
 
     def _build_move_ids(self) -> None:
@@ -34,7 +68,7 @@ class Tokenizer:
 
             for d in valid_dests: self.moves.append(s_str + d)
 
-        # add promotion variants, e.g. e7e8q (requires additional information)
+        # add promotion variants, e.g. e7e8q
         promo_pieces = ['q', 'r', 'b', 'n']
         for rank_start, rank_end in [(2,1), (7,8)]:
             for file_ord in range(ord('a'), ord('h')+1):
@@ -57,3 +91,55 @@ class Tokenizer:
         for i,m in enumerate(self.moves):
             self.move_to_id[m] = i
             self.id_to_move[i] = m
+
+    def tokenize_fen(self, fen: str) -> None:
+        # [turn(1)] [board(64)] [castling(4)] [en passant(2)] [halfmove(3)] [fullmove(3)]
+
+        # example:
+        # 4r1k1/1p3pp1/p1p3rp/P1Qnq3/1PB5/4P3/5PPP/3R1RK1 b - - 5 27
+
+        board, turn, castling, enpassant, halfmove, fullmove = fen.split(' ')
+        out = [turn]
+
+        curr = len(out)
+
+        prev = 0
+        print('turn size', -prev+(prev:=len(out)))
+
+        # board (64)
+        for rank in board.split('/'):
+            for c in rank:
+                if '0' <= c <= '9': 
+                    out.extend(['.'] * int(c))
+                else: 
+                    out.append(c)
+        print('board size', -prev+(prev:=len(out)))
+
+        # castling (4)
+        if castling == '-': castling = ''
+        castling += '.' * (4-len(castling)) # pad by 4
+        for c in castling: out.append(c)
+        print('castle size', -prev+(prev:=len(out)))
+
+        # en passant (2)
+        if enpassant == '-': 
+            out.extend(['.'] * 2)
+        else:
+            for c in enpassant: out.append(c)
+        print('enpassant size', -prev+(prev:=len(out)))
+
+        # halfmove (3)
+        halfmove += '.' * (3-len(halfmove))
+        for c in halfmove: out.append(c)
+        print('halfmove size', -prev+(prev:=len(out)))
+
+        # fullmove (3)
+        fullmove += '.' * (3-len(fullmove))
+        for c in fullmove: out.append(c)
+        print('fullmove size', -prev+(prev:=len(out)))
+
+        assert len(out) == 77
+
+        print(len(out))
+        print(out)
+        print('-'*18)
