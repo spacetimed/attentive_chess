@@ -1,6 +1,8 @@
-from utils import bagz
+from pathlib import Path
 
 from apache_beam import coders
+
+from .utils import bagz
 
 # from searchless_chess/src/bagz.py
 CODERS = {
@@ -24,7 +26,9 @@ CODERS['behavioral_cloning'] = coders.TupleCoder((
 ))
 
 # load features
-reader = bagz.BagFileReader("../data/action_value-00000-of-02148_data.bag")
+repo_root = Path(__file__).resolve().parents[2]
+shard_path = repo_root / 'data' / 'action_value-00000-of-02148_data.bag'
+reader = bagz.BagFileReader(str(shard_path))
 print(len(reader))
 
 # print first 3 fens

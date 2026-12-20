@@ -1,0 +1,9 @@
+[dependency-groups]
+train = [
+    "apache-beam",
+    "chess",
+    "etils[epath]",
+    "torch",
+    "typing-extensions",
+    "zstandard",
+]

@@ -54,8 +54,8 @@ The data inputted to our model consists of two parts which are both strings:
 - $\alpha$: action to be evaluated 
 
 An example of a state and action is:
-- $s = $ `'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'` (empty board)
-- $a = $ `'e2e4'`
+- $s =$ `'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'` (empty board)
+- $a =$ `'e2e4'`
 
 Some other example FEN strings from the training data:
 ```

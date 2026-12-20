@@ -92,54 +92,50 @@ class Tokenizer:
             self.move_to_id[m] = i
             self.id_to_move[i] = m
 
-    def tokenize_fen(self, fen: str) -> None:
+    def tokenize_fen(self, fen: str) -> list[int]:
         # [turn(1)] [board(64)] [castling(4)] [en passant(2)] [halfmove(3)] [fullmove(3)]
 
         # example:
         # 4r1k1/1p3pp1/p1p3rp/P1Qnq3/1PB5/4P3/5PPP/3R1RK1 b - - 5 27
 
         board, turn, castling, enpassant, halfmove, fullmove = fen.split(' ')
-        out = [turn]
+        out = [self.char_map.get(turn)]
 
-        curr = len(out)
-
-        prev = 0
-        print('turn size', -prev+(prev:=len(out)))
+        # prev = 0
+        # print('size delta', -prev+(prev:=len(out)))
 
         # board (64)
         for rank in board.split('/'):
             for c in rank:
                 if '0' <= c <= '9': 
-                    out.extend(['.'] * int(c))
+                    out.extend([self.char_map.get('.')] * int(c))
                 else: 
-                    out.append(c)
-        print('board size', -prev+(prev:=len(out)))
+                    out.append(self.char_map.get(c))
 
         # castling (4)
         if castling == '-': castling = ''
         castling += '.' * (4-len(castling)) # pad by 4
-        for c in castling: out.append(c)
-        print('castle size', -prev+(prev:=len(out)))
+        for c in castling: out.append(self.char_map.get(c))
 
         # en passant (2)
         if enpassant == '-': 
-            out.extend(['.'] * 2)
+            out.extend([self.char_map.get('.')] * 2)
         else:
-            for c in enpassant: out.append(c)
-        print('enpassant size', -prev+(prev:=len(out)))
+            for c in enpassant: out.append(self.char_map.get(c))
 
         # halfmove (3)
         halfmove += '.' * (3-len(halfmove))
-        for c in halfmove: out.append(c)
-        print('halfmove size', -prev+(prev:=len(out)))
+        for c in halfmove: out.append(self.char_map.get(c))
 
         # fullmove (3)
         fullmove += '.' * (3-len(fullmove))
-        for c in fullmove: out.append(c)
-        print('fullmove size', -prev+(prev:=len(out)))
+        for c in fullmove: out.append(self.char_map.get(c))
 
         assert len(out) == 77
 
-        print(len(out))
-        print(out)
-        print('-'*18)
+        return out
+
+    def tokenize(self, fen: str, move: str) -> list[int]:
+        move_id: int = self.move_to_id[move]
+        fen_ids: list[int] = self.tokenize_fen(fen)
+        return [0] + fen_ids + [move_id]
