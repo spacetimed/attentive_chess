@@ -135,7 +135,7 @@ class Tokenizer:
 
         return out
 
-    def tokenize(self, fen: str, move: str) -> list[int]:
+    def encode(self, fen: str, move: str) -> list[int]:
         move_id: int = self.move_to_id[move]
         fen_ids: list[int] = self.tokenize_fen(fen)
         return [0] + fen_ids + [move_id]
