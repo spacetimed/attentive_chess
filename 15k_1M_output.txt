@@ -1,0 +1,363 @@
+------------------ training ------------------ 
+
+[model]
+  parameter count: 1335424
+  embed_dim: 128
+  num_layers: 4
+  num_heads: 8
+  num_bins: 128
+  num_embed: 79
+  vocab_size: 1999
+  widening_factor: 4
+
+[datasets]
+  loaded train data (16764154 records)
+  loaded test data  (1838218 records)
+
+[train]
+  run_tag: b384a
+  seed: 42
+  batch_size: 128
+  max_steps: 15000
+  log_interval: 50
+  checkpoint_interval: 1000
+  device: mps
+
+step 1      loss 4.96622562 | 1.55 step/s
+step 50     loss 4.76634645 | 11.21 step/s
+step 100    loss 4.63029385 | 11.23 step/s
+step 150    loss 4.68332672 | 11.23 step/s
+step 200    loss 4.70079899 | 11.21 step/s
+step 250    loss 4.54351950 | 10.80 step/s
+step 300    loss 4.66601133 | 10.82 step/s
+step 350    loss 4.50219154 | 10.63 step/s
+step 400    loss 4.58411884 | 10.99 step/s
+step 450    loss 4.71460152 | 10.17 step/s
+step 500    loss 4.69350100 | 10.80 step/s
+step 550    loss 4.50851727 | 10.89 step/s
+step 600    loss 4.65442228 | 10.92 step/s
+step 650    loss 4.58058643 | 11.02 step/s
+step 700    loss 4.57810307 | 10.47 step/s
+step 750    loss 4.51997614 | 11.16 step/s
+step 800    loss 4.51446247 | 11.13 step/s
+step 850    loss 4.62981939 | 10.12 step/s
+step 900    loss 4.51066208 | 10.54 step/s
+step 950    loss 4.54124355 | 10.65 step/s
+step 1000   loss 4.56810951 | 10.76 step/s
+step 1050   loss 4.42929077 | 10.85 step/s
+step 1100   loss 4.61840487 | 11.20 step/s
+step 1150   loss 4.51393461 | 11.22 step/s
+step 1200   loss 4.49306870 | 11.20 step/s
+step 1250   loss 4.53824043 | 11.22 step/s
+step 1300   loss 4.55252075 | 11.21 step/s
+step 1350   loss 4.41522121 | 11.15 step/s
+step 1400   loss 4.60459709 | 11.21 step/s
+step 1450   loss 4.56824160 | 11.21 step/s
+step 1500   loss 4.61582184 | 11.22 step/s
+step 1550   loss 4.55348492 | 11.21 step/s
+step 1600   loss 4.47376919 | 11.21 step/s
+step 1650   loss 4.46858311 | 11.20 step/s
+step 1700   loss 4.49561167 | 11.20 step/s
+step 1750   loss 4.60234356 | 11.19 step/s
+step 1800   loss 4.58952713 | 11.22 step/s
+step 1850   loss 4.54401779 | 11.17 step/s
+step 1900   loss 4.57654190 | 11.22 step/s
+step 1950   loss 4.47942543 | 11.22 step/s
+step 2000   loss 4.55282307 | 11.11 step/s
+step 2050   loss 4.54399920 | 11.06 step/s
+step 2100   loss 4.43837881 | 11.19 step/s
+step 2150   loss 4.67805815 | 11.23 step/s
+step 2200   loss 4.50854111 | 11.21 step/s
+step 2250   loss 4.46119308 | 11.21 step/s
+step 2300   loss 4.48173714 | 11.21 step/s
+step 2350   loss 4.42981434 | 11.22 step/s
+step 2400   loss 4.48687935 | 11.21 step/s
+step 2450   loss 4.43666983 | 11.21 step/s
+step 2500   loss 4.55721045 | 11.20 step/s
+step 2550   loss 4.53504658 | 11.22 step/s
+step 2600   loss 4.58613491 | 11.21 step/s
+step 2650   loss 4.70999336 | 11.15 step/s
+step 2700   loss 4.55995274 | 11.21 step/s
+step 2750   loss 4.52902889 | 11.22 step/s
+step 2800   loss 4.42826748 | 11.22 step/s
+step 2850   loss 4.43824863 | 11.22 step/s
+step 2900   loss 4.53918266 | 11.20 step/s
+step 2950   loss 4.48114395 | 11.20 step/s
+step 3000   loss 4.45297098 | 11.21 step/s
+step 3050   loss 4.57403851 | 11.05 step/s
+step 3100   loss 4.40845060 | 11.21 step/s
+step 3150   loss 4.47122002 | 11.22 step/s
+step 3200   loss 4.55472469 | 11.21 step/s
+step 3250   loss 4.42571402 | 11.21 step/s
+step 3300   loss 4.51332045 | 11.19 step/s
+step 3350   loss 4.52963638 | 11.17 step/s
+step 3400   loss 4.45925617 | 11.21 step/s
+step 3450   loss 4.61005735 | 11.20 step/s
+step 3500   loss 4.59755802 | 11.22 step/s
+step 3550   loss 4.32174349 | 11.20 step/s
+step 3600   loss 4.49199295 | 11.22 step/s
+step 3650   loss 4.62684727 | 11.20 step/s
+step 3700   loss 4.54973793 | 11.21 step/s
+step 3750   loss 4.55573559 | 11.20 step/s
+step 3800   loss 4.31826305 | 11.20 step/s
+step 3850   loss 4.56570911 | 11.21 step/s
+step 3900   loss 4.45146942 | 11.21 step/s
+step 3950   loss 4.54982758 | 11.21 step/s
+step 4000   loss 4.35686302 | 11.19 step/s
+step 4050   loss 4.29931498 | 11.06 step/s
+step 4100   loss 4.49043989 | 11.20 step/s
+step 4150   loss 4.63612270 | 11.21 step/s
+step 4200   loss 4.38687134 | 11.20 step/s
+step 4250   loss 4.47377777 | 11.21 step/s
+step 4300   loss 4.49533796 | 11.20 step/s
+step 4350   loss 4.45831442 | 11.21 step/s
+step 4400   loss 4.48639107 | 11.19 step/s
+step 4450   loss 4.54296017 | 11.20 step/s
+step 4500   loss 4.57240248 | 11.21 step/s
+step 4550   loss 4.49048519 | 11.20 step/s
+step 4600   loss 4.41285896 | 11.16 step/s
+step 4650   loss 4.47496986 | 11.19 step/s
+step 4700   loss 4.35381222 | 11.20 step/s
+step 4750   loss 4.41786098 | 11.19 step/s
+step 4800   loss 4.54159975 | 11.19 step/s
+step 4850   loss 4.45819855 | 11.19 step/s
+step 4900   loss 4.51880836 | 11.20 step/s
+step 4950   loss 4.39023495 | 11.17 step/s
+step 5000   loss 4.36662292 | 11.17 step/s
+step 5050   loss 4.40583181 | 11.04 step/s
+step 5100   loss 4.47639275 | 11.18 step/s
+step 5150   loss 4.51508713 | 11.21 step/s
+step 5200   loss 4.46733141 | 11.19 step/s
+step 5250   loss 4.41210175 | 11.20 step/s
+step 5300   loss 4.45297813 | 11.20 step/s
+step 5350   loss 4.65679932 | 11.19 step/s
+step 5400   loss 4.38947725 | 11.19 step/s
+step 5450   loss 4.35695601 | 11.19 step/s
+step 5500   loss 4.35230541 | 11.18 step/s
+step 5550   loss 4.47938299 | 11.20 step/s
+step 5600   loss 4.43002701 | 11.19 step/s
+step 5650   loss 4.41721153 | 11.21 step/s
+step 5700   loss 4.40547943 | 11.19 step/s
+step 5750   loss 4.31990528 | 11.20 step/s
+step 5800   loss 4.33597946 | 11.18 step/s
+step 5850   loss 4.39228535 | 11.22 step/s
+step 5900   loss 4.20789433 | 11.18 step/s
+step 5950   loss 4.40085602 | 11.19 step/s
+step 6000   loss 4.25100136 | 11.19 step/s
+step 6050   loss 4.42033768 | 10.96 step/s
+step 6100   loss 4.41209936 | 11.16 step/s
+step 6150   loss 4.30781841 | 11.19 step/s
+step 6200   loss 4.30057240 | 11.19 step/s
+step 6250   loss 4.37414503 | 11.18 step/s
+step 6300   loss 4.38507271 | 11.20 step/s
+step 6350   loss 4.40128803 | 11.20 step/s
+step 6400   loss 4.25351143 | 11.19 step/s
+step 6450   loss 4.36961603 | 11.15 step/s
+step 6500   loss 4.41066742 | 11.19 step/s
+step 6550   loss 4.22708797 | 11.18 step/s
+step 6600   loss 4.30548668 | 11.09 step/s
+step 6650   loss 4.51975536 | 11.18 step/s
+step 6700   loss 4.32471466 | 11.16 step/s
+step 6750   loss 4.36388779 | 11.19 step/s
+step 6800   loss 4.28601170 | 11.19 step/s
+step 6850   loss 4.21328163 | 11.21 step/s
+step 6900   loss 4.20703506 | 11.16 step/s
+step 6950   loss 4.16879559 | 11.21 step/s
+step 7000   loss 4.23199558 | 11.17 step/s
+step 7050   loss 4.29051208 | 11.05 step/s
+step 7100   loss 4.18086052 | 11.20 step/s
+step 7150   loss 4.03326702 | 11.18 step/s
+step 7200   loss 4.19437218 | 11.19 step/s
+step 7250   loss 4.18330288 | 11.18 step/s
+step 7300   loss 4.09558582 | 11.15 step/s
+step 7350   loss 4.13875198 | 11.15 step/s
+step 7400   loss 4.05363178 | 11.18 step/s
+step 7450   loss 4.24641037 | 11.13 step/s
+step 7500   loss 4.08972263 | 11.20 step/s
+step 7550   loss 3.85270405 | 11.19 step/s
+step 7600   loss 4.07608509 | 11.17 step/s
+step 7650   loss 4.15086460 | 11.21 step/s
+step 7700   loss 4.16696262 | 11.19 step/s
+step 7750   loss 4.19083691 | 11.21 step/s
+step 7800   loss 4.07146645 | 11.19 step/s
+step 7850   loss 3.96052742 | 11.19 step/s
+step 7900   loss 4.08679962 | 11.16 step/s
+step 7950   loss 4.14535952 | 11.18 step/s
+step 8000   loss 4.13076115 | 11.19 step/s
+step 8050   loss 4.04495049 | 11.01 step/s
+step 8100   loss 4.04607201 | 11.20 step/s
+step 8150   loss 3.96890569 | 11.18 step/s
+step 8200   loss 3.97460651 | 11.18 step/s
+step 8250   loss 3.98570061 | 11.17 step/s
+step 8300   loss 4.09517384 | 11.22 step/s
+step 8350   loss 3.82427502 | 11.15 step/s
+step 8400   loss 3.97579122 | 11.20 step/s
+step 8450   loss 4.12957954 | 11.20 step/s
+step 8500   loss 4.09144497 | 11.19 step/s
+step 8550   loss 4.09178543 | 11.20 step/s
+step 8600   loss 4.28025866 | 11.18 step/s
+step 8650   loss 4.06722307 | 11.20 step/s
+step 8700   loss 4.19438314 | 11.13 step/s
+step 8750   loss 4.06629610 | 11.19 step/s
+step 8800   loss 4.18344593 | 11.19 step/s
+step 8850   loss 4.17993069 | 11.17 step/s
+step 8900   loss 4.03331423 | 11.17 step/s
+step 8950   loss 3.99162769 | 11.18 step/s
+step 9000   loss 3.91201830 | 11.17 step/s
+step 9050   loss 4.07683849 | 11.04 step/s
+step 9100   loss 4.06074524 | 11.20 step/s
+step 9150   loss 4.06301451 | 11.17 step/s
+step 9200   loss 3.95822430 | 11.20 step/s
+step 9250   loss 4.05054474 | 11.18 step/s
+step 9300   loss 4.14971542 | 11.18 step/s
+step 9350   loss 4.10906410 | 11.13 step/s
+step 9400   loss 4.13367271 | 11.15 step/s
+step 9450   loss 4.03443193 | 11.20 step/s
+step 9500   loss 3.81137586 | 11.18 step/s
+step 9550   loss 3.98575091 | 11.18 step/s
+step 9600   loss 3.86631060 | 11.18 step/s
+step 9650   loss 4.09410000 | 11.21 step/s
+step 9700   loss 4.06488800 | 11.19 step/s
+step 9750   loss 3.95756292 | 11.19 step/s
+step 9800   loss 4.04851770 | 11.20 step/s
+step 9850   loss 4.09710646 | 11.20 step/s
+step 9900   loss 4.11060333 | 11.20 step/s
+step 9950   loss 3.87908864 | 11.20 step/s
+step 10000  loss 3.97132182 | 11.20 step/s
+step 10050  loss 4.07989264 | 10.97 step/s
+step 10100  loss 3.83346558 | 11.19 step/s
+step 10150  loss 4.02879381 | 11.19 step/s
+step 10200  loss 4.06850004 | 11.18 step/s
+step 10250  loss 4.09990215 | 11.18 step/s
+step 10300  loss 3.90659046 | 11.16 step/s
+step 10350  loss 3.92532206 | 11.15 step/s
+step 10400  loss 4.11072254 | 11.17 step/s
+step 10450  loss 3.99866009 | 11.18 step/s
+step 10500  loss 4.02447891 | 11.19 step/s
+step 10550  loss 4.00725174 | 11.21 step/s
+step 10600  loss 3.95115566 | 11.20 step/s
+step 10650  loss 3.97350407 | 11.20 step/s
+step 10700  loss 3.84561110 | 11.19 step/s
+step 10750  loss 3.94991255 | 11.17 step/s
+step 10800  loss 3.84774709 | 11.16 step/s
+step 10850  loss 4.05719566 | 11.19 step/s
+step 10900  loss 4.14265347 | 11.20 step/s
+step 10950  loss 4.03158188 | 11.19 step/s
+step 11000  loss 4.09833384 | 11.21 step/s
+step 11050  loss 3.85081720 | 11.06 step/s
+step 11100  loss 3.99557137 | 11.20 step/s
+step 11150  loss 4.14440584 | 11.15 step/s
+step 11200  loss 4.11673832 | 11.19 step/s
+step 11250  loss 3.70045018 | 11.19 step/s
+step 11300  loss 3.99157381 | 11.20 step/s
+step 11350  loss 3.94289064 | 11.18 step/s
+step 11400  loss 3.94475126 | 11.11 step/s
+step 11450  loss 4.12767887 | 11.19 step/s
+step 11500  loss 4.08502197 | 11.19 step/s
+step 11550  loss 3.97023106 | 11.19 step/s
+step 11600  loss 3.90530038 | 11.16 step/s
+step 11650  loss 3.95195889 | 11.22 step/s
+step 11700  loss 4.04362583 | 11.18 step/s
+step 11750  loss 3.98889589 | 11.20 step/s
+step 11800  loss 3.90390873 | 11.18 step/s
+step 11850  loss 4.04649734 | 11.18 step/s
+step 11900  loss 4.15579844 | 11.19 step/s
+step 11950  loss 3.91110110 | 11.19 step/s
+step 12000  loss 4.00011635 | 11.20 step/s
+step 12050  loss 4.00790024 | 11.03 step/s
+step 12100  loss 4.01664448 | 11.19 step/s
+step 12150  loss 4.01179504 | 11.18 step/s
+step 12200  loss 4.03431606 | 11.21 step/s
+step 12250  loss 3.87538576 | 11.19 step/s
+step 12300  loss 4.11598206 | 11.21 step/s
+step 12350  loss 4.13608646 | 11.20 step/s
+step 12400  loss 4.13459110 | 11.19 step/s
+step 12450  loss 3.85141778 | 11.19 step/s
+step 12500  loss 3.85906315 | 11.18 step/s
+step 12550  loss 4.02124691 | 11.22 step/s
+step 12600  loss 3.92774963 | 11.18 step/s
+step 12650  loss 3.84601474 | 11.18 step/s
+step 12700  loss 4.05160379 | 11.19 step/s
+step 12750  loss 3.91811299 | 11.15 step/s
+step 12800  loss 3.91220832 | 11.19 step/s
+step 12850  loss 3.92157078 | 11.17 step/s
+step 12900  loss 4.09871626 | 11.20 step/s
+step 12950  loss 3.83850908 | 11.19 step/s
+step 13000  loss 4.10320234 | 11.20 step/s
+step 13050  loss 3.82034254 | 11.06 step/s
+step 13100  loss 3.94223666 | 11.20 step/s
+step 13150  loss 3.90596867 | 11.18 step/s
+step 13200  loss 4.01425838 | 11.21 step/s
+step 13250  loss 4.01814222 | 11.21 step/s
+step 13300  loss 3.93483782 | 11.18 step/s
+step 13350  loss 3.80771732 | 11.19 step/s
+step 13400  loss 3.87925863 | 11.17 step/s
+step 13450  loss 3.95369506 | 11.21 step/s
+step 13500  loss 3.88010359 | 11.19 step/s
+step 13550  loss 3.84439492 | 11.22 step/s
+step 13600  loss 4.05189133 | 11.19 step/s
+step 13650  loss 3.97682047 | 11.19 step/s
+step 13700  loss 3.96523356 | 11.18 step/s
+step 13750  loss 3.98094130 | 11.21 step/s
+step 13800  loss 3.85075521 | 11.21 step/s
+step 13850  loss 3.86852121 | 11.19 step/s
+step 13900  loss 3.76929522 | 11.20 step/s
+step 13950  loss 3.97786522 | 11.19 step/s
+step 14000  loss 3.76394200 | 11.20 step/s
+step 14050  loss 3.93196225 | 11.01 step/s
+step 14100  loss 3.93064165 | 11.18 step/s
+step 14150  loss 3.80205178 | 11.16 step/s
+step 14200  loss 4.18248081 | 11.20 step/s
+step 14250  loss 4.13011551 | 11.20 step/s
+step 14300  loss 4.04470158 | 11.18 step/s
+step 14350  loss 4.09533310 | 11.19 step/s
+step 14400  loss 3.93124795 | 11.18 step/s
+step 14450  loss 3.74982214 | 11.20 step/s
+step 14500  loss 4.03537989 | 11.18 step/s
+step 14550  loss 3.79246473 | 11.19 step/s
+step 14600  loss 3.93145275 | 11.20 step/s
+step 14650  loss 4.09318066 | 11.20 step/s
+step 14700  loss 4.15447855 | 11.21 step/s
+step 14750  loss 4.01373863 | 11.11 step/s
+step 14800  loss 3.85075426 | 11.20 step/s
+step 14850  loss 3.87532806 | 11.20 step/s
+step 14900  loss 3.87946773 | 11.22 step/s
+step 14950  loss 4.01731443 | 11.19 step/s
+step 15000  loss 3.92969584 | 11.16 step/s
+
+------------------ inference ------------------ 
+
+[model]
+  parameter count: 1335424
+  embed_dim: 128
+  num_layers: 4
+  num_heads: 8
+  num_bins: 128
+  num_embed: 79
+  vocab_size: 1999
+  widening_factor: 4
+
+[inference]
+  step: 15000
+  device: mps
+
+b1c3  0.4847
+g1f3  0.4666
+a2a4  0.4547
+a2a3  0.4541
+c2c4  0.4517
+b1a3  0.4503
+h2h3  0.4465
+c2c3  0.4429
+h2h4  0.4422
+d2d3  0.4409
+d2d4  0.4347
+b2b3  0.4318
+g2g3  0.4300
+f2f3  0.4186
+g1h3  0.4180
+f2f4  0.4153
+e2e4  0.4122
+e2e3  0.4105
+b2b4  0.3934
+g2g4  0.3657
