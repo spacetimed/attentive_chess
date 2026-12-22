@@ -9,13 +9,15 @@ from torch.utils.data import DataLoader
 
 from uuid import uuid4
 
+from time import perf_counter
+
 @dataclass
 class TrainConfig:
     run_tag: str = field(default_factory=lambda:uuid4().hex[:5])
     seed: int = 42
     batch_size: int = 128
-    max_steps: int = 5_000
-    log_interval: int = 250
+    max_steps: int = 15_000
+    log_interval: int = 50
     checkpoint_interval: int = 1000
 
 def save_checkpoint(model, optimizer, step, train_config):
@@ -29,11 +31,12 @@ def save_checkpoint(model, optimizer, step, train_config):
 
 def main():
     torch.manual_seed(42)
+    device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
     train_config = TrainConfig()
 
     # load model/optimizer
     model_config = TransformerConfig()
-    model = Transformer(model_config)
+    model = Transformer(model_config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4)
 
     # load datasets
@@ -57,10 +60,15 @@ def main():
     print(f'  loaded test data  ({len(test_dataloader.dataset)} records)')
     print(f'\n[train]')
     [print(f'  {k}: {v}') for k,v in train_config.__dict__.items()]
+    print(f'  device: {device}')
     print()
 
     model.train()
     loss_fn = torch.nn.NLLLoss() # can swap to CrossEntropy, need to modify model.py to return logits instead of softmax
+
+    # metrics
+    last_time = perf_counter()
+    last_step = 0
 
     train_iter = iter(train_dataloader)
     for step in range(1,train_config.max_steps+1):
@@ -69,6 +77,8 @@ def main():
         except StopIteration:
             train_iter = iter(train_dataloader) # new shuffled dataset
             X,Y = next(train_iter)
+
+        X,Y = X.to(device), Y.to(device)
         
         optimizer.zero_grad()
         move_probs = model(X)[:,-1,:] # [B, 128]
@@ -78,7 +88,9 @@ def main():
         optimizer.step()
 
         if (step%train_config.log_interval==0) or (step==1):
-            print(f'step {step:<6}{loss.item():.8f}  loss')
+            loss_val = loss.item()
+            step_ps = (-last_step + (last_step:=step)) / (-last_time + (last_time:=perf_counter()))
+            print(f'step {step:<6} loss {loss_val:.8f} | {step_ps:.2f} step/s')
 
         if (step%train_config.checkpoint_interval == 0):
             save_checkpoint(model, optimizer, step, train_config)
