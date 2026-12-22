@@ -20,8 +20,8 @@ class TrainConfig:
     seed: int = 42
     batch_size: int = 128
     val_size: int = 2048
-    max_steps: int = 250_000
-    log_interval: int = 250
+    max_steps: int = 5_000
+    log_interval: int = 100
     checkpoint_interval: int = 5_000
     learning_rate: float = 1e-4
 

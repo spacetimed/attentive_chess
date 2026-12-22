@@ -4,24 +4,128 @@ A transformer model written from scratch to play Chess ♟️
 
 This repository holds a spirited recreation of the following paper: [Grandmaster-Level Chess Without Search (Ruoss et al. 2024)](https://arxiv.org/abs/2402.04494). I referenced the associated [google-deepmind/searchless_chess](https://github.com/google-deepmind/searchless_chess) repository, and I'm using their provided dataset.
 
-To practice the skill of implementing models from research papers, there is **no AI output** in this repository. Everything written is my own, although I've used models for planning and conceptual help.
+To practice the skill of implementing models from research papers, there is essentially **no AI output** in this repository. Everything written is my own, although I've used models for planning, conceptual help, and occasional bugfixes.
 
 **Note:** This README is still a draft, and I'm using it to keep notes as I work through the project.
 
 ## Current progress
 
 - [x] Read through and took notes on paper
-- [x] Wrote initial PyTorch Transformer architecture
-- [x] Followed paper/repo to add specific design decisions (SwiGLU, MLP, hyperparams, etc.), test in `scratch.ipynb`
-- [x] Wrote small script to inspect ChessBench record and try DeepMind's bagz reader
+- [x] Write initial PyTorch Transformer architecture
+- [x] Follow paper/repo to add specific design decisions (SwiGLU, MLP, hyperparams, etc.), test in `scratch.ipynb`
+- [x] Write small script to inspect ChessBench record and try DeepMind's bagz reader
 - [x] Write tokenizer (fen string serialization, action move hashmap), test in `tokenizer.ipynb`
 - [x] Small training + overfitting test in notebook (`train.ipynb`)
-- [ ] Dataset class in `dataset.py`
-- [ ] Start `train.py` -- integrate dataset into torch DataLoader
+- [x] Dataset class in `dataset.py` to be used by torch DataLoader
+- [x] Rewrite `train.py` -- integrate dataset into torch DataLoader, modular training config, checkpoints
+- [x] Create `engine.py` -- use checkpoint to build model and offer methods to (1) analyze legal move probabilities on a board, and (2) sample from that distribution
+- [x] Small `eval.py` to evaluate given checkpoint on test data and compare with Stockfish
+
+## Models
+
+### ~400K Param Model (Reference Comparison) (`634e4`)
+
+This is a very small model using my transformer architecture that trains in 5-10 minutes. I'm using it primarily to establish a baseline for comparison.
+
+<details>
+<summary>Full run information</summary>
+
+```
+[model]
+  parameter count: 405632
+  embed_dim: 64
+  num_layers: 4
+  num_heads: 8
+  num_bins: 128
+  num_embed: 79
+  vocab_size: 1999
+  widening_factor: 4
+
+[datasets]
+  loaded train data (37922778 records, 2 shards)
+  loaded val data   (2048 records)
+
+[train]
+  run_tag: 634e4
+  seed: 42
+  batch_size: 128
+  val_size: 2048
+  max_steps: 5000
+  log_interval: 100
+  checkpoint_interval: 5000
+  learning_rate: 0.0001
+  device: mps
+  log: logs/634e4.csv
+
+```
+
+</details>
+
+![](./plots/634e4.svg)
+
+| Metric | Result |
+| --- | --- |
+| test loss | 4.46725893 |
+| action accuracy | 9.40% |
+
+
+### ~2.39M Param Model (`5fbe2`)
+
+After experimenting with smaller runs to ensure training was stable, I trained a 2.39M param model. Training took around ~12 hours on an M1 Pro using MPS.
+
+<details>
+<summary>Full run information</summary>
+
+```
+[model]
+parameter count: 2388096
+embed_dim: 128
+num_layers: 8
+num_heads: 8
+num_bins: 128
+num_embed: 79
+vocab_size: 1999
+widening_factor: 4
+
+[datasets]
+loaded train data (37922778 records, 2 shards)
+loaded val data   (2048 records)
+
+[train]
+run_tag: 5fbe2
+seed: 42
+batch_size: 128
+val_size: 2048
+max_steps: 250000
+log_interval: 250
+checkpoint_interval: 5000
+learning_rate: 0.0001
+device: mps
+log: logs/5fbe2.csv
+```
+
+</details>
+
+![](./plots/5fbe2.svg)
+
+| Metric | Result |
+| --- | --- |
+| test loss | 3.26473856 |
+| action accuracy | 28.68% |
+
+The action accuracy (evaluation relative to Stockfish's choice) actually increased dramatically relative to the smaller model reference!
+
 
 ## Dataset
 
-The training dataset comes from [Google DeepMind's searchless-chess](https://github.com/google-deepmind/searchless_chess) repository, using their Action-Value approach (of the three predictors) sourced from Lichess/Stockfish16. For now, I'm only using their 1.2 GB partial training data and test data.
+The training dataset comes from [Google DeepMind's searchless-chess](https://github.com/google-deepmind/searchless_chess) repository, using their Action-Value approach (of the three predictors) sourced from Lichess/Stockfish16. For now, I'm only using two shards of their training data and their test data:
+
+```
+data/
+    action_value_data.bag                # test data
+    action_value-00000-of-02148_data.bag # shard 0
+    action_value-00001-of-02148_data.bag # shard 1
+```
 
 The data contains [FEN records](https://en.wikipedia.org/wiki/Forsyth%E2%80%93Edwards_Notation#Definition) (which express the state of the board using six fields), candidate moves, and Stockfish's estimate winrate for that move.
 
@@ -30,6 +134,8 @@ The data contains [FEN records](https://en.wikipedia.org/wiki/Forsyth%E2%80%93Ed
 The model evaluates the probability of a winrate occurring when performing a legal move $\alpha$ on a Chess board with state $s$. Expressed mathematically (where $z$ represents the bin associated with that probability):
 
 $$f_\theta(s,a)\rightarrow P_\theta(z\mid s,a)$$
+
+In "simple terms", the model transforms a board's current state and target action, and outputs a 128-dimensional tensor where each index represents the probability of the winrate associated with that index bin occurring (for example, index 64 would contain the probability of a ~50% winrate).
 
 
 **Input**
@@ -57,7 +163,7 @@ The data inputted to our model consists of two parts which are both strings:
 - $\alpha$: action to be evaluated 
 
 An example of a state and action is:
-- $s =$ `'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'` (empty board)
+- $s =$ `'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'` (starting board)
 - $a =$ `'e2e4'`
 
 Some other example FEN strings from the training data:
@@ -75,7 +181,37 @@ To convert an action $a$ into a token, I followed DeepMind's approach of buildin
 
 **State**
 
-To convert a state $s$ into a token,
+To convert a board state $s$ into tokens, I serialized the FEN string (using the same vocabulary as DeepMind). Due to my personal implementation, there may be certain differences in the tokenized FEN. 
+
+## Evaluation
+
+I composed a small script (`eval.py`) which loads a model from a given checkpoint and computes two metrics: test data loss and the percentage of test positions where the model selects one of Stockfish's highest-scored moves.
+
+**Example usage:**
+
+```
+(.venv) $ python -m src.attentive_chess.eval --from ./checkpoints/5fbe2_step_250000.pt
+[model]
+  parameter count: 2388096
+  embed_dim: 128
+  num_layers: 8
+  num_heads: 8
+  num_bins: 128
+  num_embed: 79
+  vocab_size: 1999
+  widening_factor: 4
+
+[training]
+  step: 250000
+
+[eval]
+  device: mps
+  test data: 14362 batches, 1838218 records
+
+100%|██████████████████████████████| 14362/14362 [09:42<00:00, 24.64it/s]
+  test loss: 3.26473856
+  action accuracy: 28.68%
+```
 
 ## My notes on *Grandmaster-Level Chess Without Search* (sorry, it's messy)
 
@@ -140,9 +276,7 @@ To convert a state $s$ into a token,
 
 
 
-## Resources
+## Citations
 
 - https://arxiv.org/pdf/2402.04494v1
 - https://github.com/google-deepmind/searchless_chess
-- https://en.wikipedia.org/wiki/Universal_Chess_Interface
-- https://chessprogramming.org/Algebraic_Chess_Notation

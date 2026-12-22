@@ -6,4 +6,5 @@ train = [
     "torch",
     "typing-extensions",
     "zstandard",
+    "tqdm",
 ]
