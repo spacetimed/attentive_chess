@@ -1,3 +1,6 @@
+import csv
+from pathlib import Path
+
 import torch
 
 from src.attentive_chess.model import Transformer, TransformerConfig
@@ -5,7 +8,7 @@ from src.attentive_chess.dataset import ChessData
 
 from dataclasses import dataclass, asdict, field
 
-from torch.utils.data import DataLoader
+from torch.utils.data import ConcatDataset, DataLoader, Subset
 
 from uuid import uuid4
 
@@ -16,9 +19,11 @@ class TrainConfig:
     run_tag: str = field(default_factory=lambda:uuid4().hex[:5])
     seed: int = 42
     batch_size: int = 128
-    max_steps: int = 15_000
-    log_interval: int = 50
-    checkpoint_interval: int = 1000
+    val_size: int = 2048
+    max_steps: int = 250_000
+    log_interval: int = 250
+    checkpoint_interval: int = 5_000
+    learning_rate: float = 1e-4
 
 def save_checkpoint(model, optimizer, step, train_config):
     torch.save({
@@ -33,34 +38,44 @@ def main():
     torch.manual_seed(42)
     device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
     train_config = TrainConfig()
+    log_path = Path('logs') / f'{train_config.run_tag}.csv'
+    log_path.parent.mkdir(exist_ok=True)
+    with log_path.open('x', newline='') as f:
+        csv.writer(f).writerow(['step', 'train_loss', 'val_loss', 'steps_per_sec'])
 
     # load model/optimizer
     model_config = TransformerConfig()
     model = Transformer(model_config).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=train_config.learning_rate)
 
     # load datasets
+    paths = sorted(Path('data').glob('action_value-?????-of-02148_data.bag'))
+    if not paths:
+        raise FileNotFoundError('No action-value training shards found in data/')
+    shards = [ChessData(path) for path in paths]
+    first = shards[0]
+    split = len(first) - train_config.val_size
+    val_data = Subset(first, range(split, len(first)))
+    train_data = ConcatDataset([Subset(first, range(split)), *shards[1:]])
     train_dataloader = DataLoader(
-        ChessData('./data/action_value-00000-of-02148_data.bag'),
+        train_data,
         batch_size=train_config.batch_size,
         shuffle=True
     )
-    test_dataloader = DataLoader(
-        ChessData('./data/action_value_data.bag'),
-        batch_size=train_config.batch_size,
-        shuffle=True
-    )
+    val_dataloader = DataLoader(val_data, batch_size=train_config.batch_size)
+    val_batches = [(x.to(device), y.to(device)) for x, y in val_dataloader]
 
     # print diagnostics
     print(f'[model]')
     print(f'  parameter count:', sum([p.numel() for p in model.parameters()]))
     [print(f'  {k}: {v}') for k,v in model_config.__dict__.items()]
     print(f'\n[datasets]')
-    print(f'  loaded train data ({len(train_dataloader.dataset)} records)')
-    print(f'  loaded test data  ({len(test_dataloader.dataset)} records)')
+    print(f'  loaded train data ({len(train_data)} records, {len(shards)} shards)')
+    print(f'  loaded val data   ({len(val_data)} records)')
     print(f'\n[train]')
     [print(f'  {k}: {v}') for k,v in train_config.__dict__.items()]
     print(f'  device: {device}')
+    print(f'  log: {log_path}')
     print()
 
     model.train()
@@ -87,10 +102,19 @@ def main():
         loss.backward()
         optimizer.step()
 
-        if (step%train_config.log_interval==0) or (step==1):
-            loss_val = loss.item()
+        if step == 1 or step % train_config.log_interval == 0 or step == train_config.max_steps:
+            train_loss = loss.item()
             step_ps = (-last_step + (last_step:=step)) / (-last_time + (last_time:=perf_counter()))
-            print(f'step {step:<6} loss {loss_val:.8f} | {step_ps:.2f} step/s')
+            model.eval()
+            with torch.inference_mode():
+                val_sum = torch.zeros((), device=device)
+                for x, y in val_batches:
+                    val_sum += loss_fn(model(x)[:, -1, :].log(), y) * len(y)
+                val_loss = val_sum.item() / len(val_data)
+            model.train()
+            with log_path.open('a', newline='') as f:
+                csv.writer(f).writerow([step, train_loss, val_loss, step_ps])
+            print(f'step {step:<6} loss {train_loss:.8f} | val {val_loss:.8f} | {step_ps:.2f} step/s')
 
         if (step%train_config.checkpoint_interval == 0):
             save_checkpoint(model, optimizer, step, train_config)

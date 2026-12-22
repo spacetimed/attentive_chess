@@ -7,3 +7,4 @@ __pycache__/
 /todo.txt
 /src/.DS_Store
 /checkpoints
+/logs/
