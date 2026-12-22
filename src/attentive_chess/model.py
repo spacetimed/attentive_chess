@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 @dataclass
 class TransformerConfig:
-    embed_dim: int = 64      # C vector
+    embed_dim: int = 128     # C vector
     num_layers: int = 4      # number of transformer blocks
     num_heads: int = 8       # number of attention heads per layer
     num_bins: int = 128      # winrate bin size (K=128, from paper)
