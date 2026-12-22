@@ -20,6 +20,7 @@ To practice the skill of implementing models from research papers, there is esse
 - [x] Rewrite `train.py` -- integrate dataset into torch DataLoader, modular training config, checkpoints
 - [x] Create `engine.py` -- use checkpoint to build model and offer methods to (1) analyze legal move probabilities on a board, and (2) sample from that distribution
 - [x] Small `eval.py` to evaluate given checkpoint on test data and compare with Stockfish
+- [ ] Make a small interactive web app to play against it!
 
 ## Models
 

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <head>
+        <style>
+            svg * { pointer-events: none; }
+            svg .square { pointer-events: all; cursor: pointer; }
+        </style>
+        <script>
+            let from = null;
+        
+            document.addEventListener('click', event => {
+                const square = event.target.closest('.square');
+                if (!square) return;
+        
+                const pos = square.classList[2];
+        
+                if (from === null) {
+                    from = pos;
+                    square.style.fill = 'yellow';
+                } else {
+                    console.log(from + pos);
+                    from = null;
+                }
+            });
+        </script>
+    </head>
+    <div id="board">
+        {{ board | safe }}
+    </div>
+</body>
+</html>
