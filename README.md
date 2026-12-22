@@ -12,9 +12,12 @@ To practice the skill of implementing models from research papers, there is **no
 
 - [x] Read through and took notes on paper
 - [x] Wrote initial PyTorch Transformer architecture
-- [x] Followed paper/repo to add specific design decisions (SwiGLU, MLP, hyperparams, etc.)
+- [x] Followed paper/repo to add specific design decisions (SwiGLU, MLP, hyperparams, etc.), test in `scratch.ipynb`
 - [x] Wrote small script to inspect ChessBench record and try DeepMind's bagz reader
-- [ ] Begin tokenizer
+- [x] Write tokenizer (fen string serialization, action move hashmap), test in `tokenizer.ipynb`
+- [x] Small training + overfitting test in notebook (`train.ipynb`)
+- [ ] Dataset class in `dataset.py`
+- [ ] Start `train.py` -- integrate dataset into torch DataLoader
 
 ## Dataset
 

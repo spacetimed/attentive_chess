@@ -99,7 +99,7 @@ class Tokenizer:
         # 4r1k1/1p3pp1/p1p3rp/P1Qnq3/1PB5/4P3/5PPP/3R1RK1 b - - 5 27
 
         board, turn, castling, enpassant, halfmove, fullmove = fen.split(' ')
-        out = [self.char_map.get(turn)]
+        out = [self.char_map[turn]]
 
         # prev = 0
         # print('size delta', -prev+(prev:=len(out)))
@@ -108,28 +108,28 @@ class Tokenizer:
         for rank in board.split('/'):
             for c in rank:
                 if '0' <= c <= '9': 
-                    out.extend([self.char_map.get('.')] * int(c))
+                    out.extend([self.char_map['.']] * int(c))
                 else: 
-                    out.append(self.char_map.get(c))
+                    out.append(self.char_map[c])
 
         # castling (4)
         if castling == '-': castling = ''
         castling += '.' * (4-len(castling)) # pad by 4
-        for c in castling: out.append(self.char_map.get(c))
+        for c in castling: out.append(self.char_map[c])
 
         # en passant (2)
         if enpassant == '-': 
-            out.extend([self.char_map.get('.')] * 2)
+            out.extend([self.char_map['.']] * 2)
         else:
-            for c in enpassant: out.append(self.char_map.get(c))
+            for c in enpassant: out.append(self.char_map[c])
 
         # halfmove (3)
         halfmove += '.' * (3-len(halfmove))
-        for c in halfmove: out.append(self.char_map.get(c))
+        for c in halfmove: out.append(self.char_map[c])
 
         # fullmove (3)
         fullmove += '.' * (3-len(fullmove))
-        for c in fullmove: out.append(self.char_map.get(c))
+        for c in fullmove: out.append(self.char_map[c])
 
         assert len(out) == 77
 
