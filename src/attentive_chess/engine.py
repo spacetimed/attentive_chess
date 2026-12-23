@@ -7,15 +7,21 @@ import torch
 from src.attentive_chess.tokenizer import Tokenizer
 from src.attentive_chess.model import Transformer, TransformerConfig
 
+from src.attentive_chess.train import TrainConfig
+
 class ChessEngine:
     """Loads a checkpoint from trained model and provides the capability to play moves."""
 
     def __init__(self, checkpoint_path: Path) -> None:
         checkpoint = torch.load(checkpoint_path, map_location='cpu')
         self.device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
+
         model_config = TransformerConfig(**checkpoint['model_config'])
+        train_config = TrainConfig(**checkpoint['train_config'])
+
         self.model = Transformer(model_config)
         self.model.load_state_dict(checkpoint['model_state_dict'])
+
         self.tokenizer = Tokenizer()
 
         K = self.model.config.num_bins
@@ -25,12 +31,19 @@ class ChessEngine:
         self.model.to(self.device)
         self.model.eval()
 
+        self.info_dict = dict()
+        self.info_dict['model'] = model_config.__dict__
+        self.info_dict['train'] = train_config.__dict__
+        self.info_dict['misc'] = {'device': str(self.device)}
+
         print(f'[model]')
         print(f'  parameter count:', sum([p.numel() for p in self.model.parameters()]))
         [print(f'  {k}: {v}') for k,v in model_config.__dict__.items()]
         print(f'\n[inference]')
         print(f'  step: {checkpoint['step']}')
         print(f'  device: {self.device}\n')
+
+    
 
     def analyze(self, board: chess.Board) -> dict[chess.Move, float]:
         """Returns expected probability for all legal moves on given board."""

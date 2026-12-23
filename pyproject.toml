@@ -7,4 +7,5 @@ train = [
     "typing-extensions",
     "zstandard",
     "tqdm",
+    "pyyaml"
 ]

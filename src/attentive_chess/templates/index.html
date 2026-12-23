@@ -5,6 +5,39 @@
         <style>
             svg * { pointer-events: none; }
             svg .square { pointer-events: all; cursor: pointer; }
+
+            body {
+                font-family:monospace;
+                padding:0;
+                margin:0;
+                background-color:#000;
+                color:#fff;
+            }
+
+            #promotion {
+                text-align:center;
+            }
+
+            #info {
+                border:1px solid blue;
+            }
+
+            #container {
+                margin:0 auto;
+                width:600px;
+            }
+
+            h1, pre {
+                margin:0;
+            }
+
+            h1 {
+                font-size:18px;
+                font-weight:800;
+                text-align:center;
+                padding-top:12px;
+                border-bottom:1px solid #fff;
+            }
         </style>
         <script>
             let from = null;
@@ -31,6 +64,20 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ move })
                 });
+                if (response.status === 409) {
+                    const dialog = document.getElementById('promotion');
+
+                    dialog.returnValue = '';
+                    dialog.onclose = () => {
+                        if (dialog.returnValue)
+                            sendMove(move + dialog.returnValue);
+                        else
+                            location.reload();
+                    };
+
+                    dialog.showModal();
+                    return;
+                }
 
                 if (!response.ok) {
                     console.log('Illegal move');
@@ -42,8 +89,23 @@
             }
         </script>
     </head>
-    <div id="board">
-        {{ board | safe }}
+    <div id="container">
+        <h1>play chess vs a transformer</h1>
+        <pre id="info">{{ info }}</pre>
+        <div id="board">
+            {{ board | safe }}
+        </div>
+        <dialog id="promotion">
+            <form method="dialog">
+                <button value="q">♕</button>
+                <button value="r">♖</button>
+                <button value="b">♗</button>
+                <button value="n">♘</button>
+                <br>
+                <br>
+                <button value="">close</button>
+            </form>
+        </dialog>
     </div>
 </body>
 </html>
