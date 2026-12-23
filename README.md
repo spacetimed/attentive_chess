@@ -31,7 +31,6 @@ To practice the skill of implementing models from research papers, there is esse
 (in)
 (embeddings)
 (block 0) ---> [head 0, ... ]
-(layer norm)
 (out)
 ```
 

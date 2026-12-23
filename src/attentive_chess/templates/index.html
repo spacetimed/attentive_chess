@@ -24,7 +24,9 @@
 
             #container {
                 margin:0 auto;
-                width:600px;
+                width:1200px;
+                display:flex;
+                flex-direction:row;
             }
 
             h1, pre {
@@ -34,7 +36,7 @@
             h1 {
                 font-size:18px;
                 text-align:center;
-                padding:20px;
+                padding:10px;
             }
 
             pre {
@@ -70,6 +72,21 @@
             #restart:hover {
                 background: #fff;
                 color: #000;
+            }
+
+            #container #game {
+                width:50%;
+            }
+
+            #container #visual {
+                width:50%;
+            }
+
+            #animation_container {
+                background-color:rgba(0,0,0,0.1);
+                width:600px;
+                height:600px;
+                border-radius:8px;
             }
         </style>
         <script>
@@ -148,26 +165,34 @@
         </script>
     </head>
     <div id="container">
-        <h1>chess vs. transformer</h1>
-        <div id="board" {% if game_over %}inert{% endif %}>{{ board | safe }}</div>
-        <form id="controls" action="/restart" method="post">
-            <button id="restart">restart</button>
-            <span id="timer" role="timer" aria-label="Elapsed game time">00:00</span>
-            <span id="status" role="status">{{ status }}</span>
-            <span id="material" title="Positive favors White">material: <span id="balance">{{ material }}</span></span>
-        </form>
-        <pre id="info">{{ info }}</pre>
-        <dialog id="promotion">
-            <form method="dialog">
-                <button value="q">♕</button>
-                <button value="r">♖</button>
-                <button value="b">♗</button>
-                <button value="n">♘</button>
-                <br>
-                <br>
-                <button value="">close</button>
+        <div id="game">
+            <h1>chess vs. transformer</h1>
+            <div id="board" {% if game_over %}inert{% endif %}>{{ board | safe }}</div>
+            <form id="controls" action="/restart" method="post">
+                <button id="restart">restart</button>
+                <span id="timer" role="timer" aria-label="Elapsed game time">00:00</span>
+                <span id="status" role="status">{{ status }}</span>
+                <span id="material" title="Positive favors White">material: <span id="balance">{{ material }}</span></span>
             </form>
-        </dialog>
+            <pre id="info">{{ info }}</pre>
+            <dialog id="promotion">
+                <form method="dialog">
+                    <button value="q">♕</button>
+                    <button value="r">♖</button>
+                    <button value="b">♗</button>
+                    <button value="n">♘</button>
+                    <br>
+                    <br>
+                    <button value="">close</button>
+                </form>
+            </dialog>
+        </div>
+        <div id="visual">
+            <h1>visualization</h1>
+            <div id="animation_container">
+
+            </div>
+        </div>
     </div>
 </body>
 </html>
