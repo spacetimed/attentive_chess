@@ -48,11 +48,18 @@ class ChessEngine:
         
         return dict(zip(moves, scores.tolist()))
 
-    def play(self, board: chess.Board) -> chess.Move:
-        """Choose the best move from an analyze(board) artifact."""
-        # TODO: right now, just greedily selecting best. soon, i'll do temperature with some random sampling here
-        scores = self.analyze(board)
-        return max(scores, key=scores.__getitem__)
+    def play(self, board: chess.Board, temperature: float = 0.0) -> chess.Move:
+        """Choose the best move from a board using analyze(board) randomly sampled with temperature (if temperature=0.0, sample max greedily; games will be deterministic)."""
+
+        scores: dict[chess.Move, float] = self.analyze(board)
+        if temperature == 0.0: return max(scores, key=scores.__getitem__)
+
+        moves = list(scores.keys())
+        probs = torch.tensor(list(scores.values()))
+        distribution = torch.nn.functional.softmax(probs/temperature, dim=-1)
+        move_idx = int(torch.multinomial(distribution, num_samples=1).item())
+
+        return moves[move_idx]
 
 def main():
     parser = argparse.ArgumentParser()

@@ -20,9 +20,26 @@
                     square.style.fill = 'yellow';
                 } else {
                     console.log(from + pos);
+                    sendMove(from + pos);
                     from = null;
                 }
             });
+
+            async function sendMove(move) {
+                const response = await fetch('/move', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ move })
+                });
+
+                if (!response.ok) {
+                    console.log('Illegal move');
+                    location.reload();
+                    return;
+                }
+
+                document.getElementById('board').innerHTML = await response.text();
+            }
         </script>
     </head>
     <div id="board">
