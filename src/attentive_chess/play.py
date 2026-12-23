@@ -18,6 +18,7 @@ import yaml
 app = Flask(__name__)
 board = chess.Board()
 started_at = finished_at = None
+last_trace = None
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--from', dest='checkpoint', type=Path, required=True)
@@ -47,7 +48,7 @@ def game_state():
         check=board.king(board.turn) if board.is_check() else None)
     elapsed = (finished_at or monotonic()) - started_at if started_at is not None else None
     return dict(board=svg, status=status, material=f'{material:+d}' if material else '0',
-                game_over=bool(outcome), elapsed=elapsed)
+                game_over=bool(outcome), elapsed=elapsed, trace=last_trace)
 
 @app.get('/')
 def index():
@@ -55,14 +56,15 @@ def index():
 
 @app.post('/restart')
 def restart():
-    global started_at, finished_at
+    global started_at, finished_at, last_trace
     board.reset()
     started_at = finished_at = None
+    last_trace = None
     return redirect('/')
 
 @app.post('/move')
 def move():
-    global started_at, finished_at
+    global started_at, finished_at, last_trace
     uci = request.json['move']
     if board.is_game_over() or board.turn != chess.WHITE or uci == '0000':
         return 'Illegal move', 400
@@ -78,15 +80,15 @@ def move():
         started_at = monotonic()
 
     # engine move
-    embeddings = None
+    last_trace = None
     if not board.is_game_over():
         reply = engine.play(board)
         idx = list(board.legal_moves).index(reply)
-        embeddings = visual.embeddings[idx].tolist()
+        last_trace = visual.trace(idx)
         board.push(reply)
     if board.is_game_over(): finished_at = monotonic()
 
-    return dict(game_state(), embeddings=embeddings)
+    return game_state()
 
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=8000, debug=True)

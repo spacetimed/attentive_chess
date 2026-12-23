@@ -84,62 +84,78 @@
 
             #animation_container {
                 display:grid;
-                place-content:center;
-                text-align:left;
-                gap:10px;
+                grid-template-columns:minmax(0, 1fr);
+                align-content:center;
+                justify-items:center;
+                gap:12px;
+                padding:16px 28px;
+                box-sizing:border-box;
                 background-color:rgba(0,0,0,0.1);
-                width:600px;
-                height:600px;
-                border-radius:8px;
+                min-height:600px;
                 font-size:12px;
             }
 
-            #animation_container #unit {
-                border:1px solid #000;
-                padding:0;
-                margin:0;
-                width:fit-content;
-            }
-
-            #animation_container #unit label {
-                display:block;
-            }
+            #animation_container .unit { min-width:0; }
 
             #animation_container canvas {
-                background-color:red;
+                display:block;
+                margin-top:4px;
+                max-width:100%;
+                min-height:16px;
+                image-rendering:pixelated;
+                background:#111;
             }
 
-            #animation_container #blocks {
-                display: grid;
-                grid-template-columns: repeat(4, 1fr);
-                border:1px solid red;
-                background-color:green;
-                gap: 10px;
-            }
-
-            canvas.input {
-                height:20px;
-                width:160px;
-            }
-
-            canvas.embeddings {
-                width:80px;
-                height:80px;
-            }
-
-            canvas.block {
-                width:40px;
-                height:40px;
-            }
-
-            canvas.output {
-                width:80px;
-                height:80px;
+            #blocks {
+                display:grid;
+                grid-template-columns:repeat(4, minmax(0, 1fr));
+                gap:10px;
+                max-width:100%;
             }
         </style>
         <script>
             let from = null;
             let timer;
+
+            function renderUnit(label, matrix, zoom = 1) {
+                const unit = document.createElement('div');
+                unit.className = 'unit';
+                const canvas = document.createElement('canvas');
+                canvas.width = matrix[0].length;
+                canvas.height = matrix.length;
+                canvas.style.width = `${canvas.width * zoom}px`;
+                canvas.title = `${label} (${canvas.height} × ${canvas.width})`;
+
+                const ctx = canvas.getContext('2d');
+                const max = matrix.reduce((peak, row) => Math.max(peak, ...row.map(Math.abs)), 1e-8);
+                matrix.forEach((row, y) => row.forEach((value, x) => {
+                    if (label === 'input tokens') {
+                        ctx.fillStyle = `hsl(${value * 137.5} 60% 65%)`;
+                    } else {
+                        ctx.fillStyle = value < 0 ? '#5599ff' : '#ff5555';
+                        ctx.globalAlpha = Math.sqrt(Math.abs(value) / max);
+                    }
+                    ctx.fillRect(x, y, 1, 1);
+                }));
+                unit.append(label, canvas);
+                return unit;
+            }
+
+            function renderTrace(trace) {
+                const panel = document.getElementById('animation_container');
+                panel.replaceChildren();
+                if (!trace) return;
+
+                const blocks = document.createElement('div');
+                blocks.id = 'blocks';
+                trace.blocks.forEach((matrix, i) => blocks.append(renderUnit(`block ${i}`, matrix)));
+                panel.append(
+                    renderUnit('input tokens', trace.tokens, 6),
+                    renderUnit('embeddings', trace.embeddings, 3),
+                    blocks,
+                    renderUnit('output', trace.output, 4)
+                );
+            }
 
             function setTimer(elapsed, gameOver) {
                 clearInterval(timer);
@@ -155,7 +171,10 @@
             }
 
             document.addEventListener('DOMContentLoaded', () => {
-                setTimer({{ elapsed | tojson }}, {{ game_over | tojson }});
+                const gameOver = {{ game_over | tojson }};
+                const trace = {{ trace | tojson }};
+                setTimer({{ elapsed | tojson }}, gameOver);
+                if (trace || gameOver) renderTrace(trace);
             });
         
             document.addEventListener('click', event => {
@@ -204,12 +223,12 @@
                 }
 
                 const state = await response.json();
-                drawMatrix(document.getElementById('embeddings'), state.embeddings);
                 board.innerHTML = state.board;
                 board.inert = state.game_over;
                 setTimer(state.elapsed, state.game_over);
                 document.getElementById('status').textContent = state.status;
                 document.getElementById('balance').textContent = state.material;
+                renderTrace(state.trace);
             }
         </script>
     </head>
@@ -237,75 +256,8 @@
             </dialog>
         </div>
         <div id="visual">
-            <h1>visualization</h1>
-            <div id="animation_container">
-
-                <div id="unit">
-                    <label>input tokens</label><canvas class="input"></canvas>
-                </div>
-
-                <div id="unit">
-                    <label>embeddings</label><canvas class="embeddings"></canvas>
-                </div>
-
-                <div id="blocks">
-                    <div id="unit">
-                        <label>block 1</label><canvas class="block"></canvas>
-                    </div>
-                    <div id="unit">
-                        <label>block 1</label><canvas class="block"></canvas>
-                    </div>
-                    <div id="unit">
-                        <label>block 1</label><canvas class="block"></canvas>
-                    </div>
-                    <div id="unit">
-                        <label>block 1</label><canvas class="block"></canvas>
-                    </div>
-                    <div id="unit">
-                        <label>block 1</label><canvas class="block"></canvas>
-                    </div>
-                    <div id="unit">
-                        <label>block 1</label><canvas class="block"></canvas>
-                    </div>
-                    <div id="unit">
-                        <label>block 1</label><canvas class="block"></canvas>
-                    </div>
-                    <div id="unit">
-                        <label>block 1</label><canvas class="block"></canvas>
-                    </div>
-                </div>
-
-                <div id="unit">
-                    <label>output</label><canvas class="output"></canvas>
-                </div>
-
-
-                <!--
-                embeddings <canvas class="embeddings"></canvas>
-                <div id="blocks">
-                    block 1 <canvas class="block"></canvas>
-                    block 2 <canvas class="block"></canvas>
-                    block 3 <canvas class="block"></canvas>
-                    block 4 <canvas class="block"></canvas>
-
-                    <div id="break"></div> 
-
-                    block 5 <canvas class="block"></canvas>
-                    block 6 <canvas class="block"></canvas>
-                    block 7 <canvas class="block"></canvas>
-                    block 8 <canvas class="block"></canvas>
-                </div>
-                block 1 <canvas class="block"></canvas>
-                block 2 <canvas class="block"></canvas>
-                block 3 <canvas class="block"></canvas>
-                block 4 <canvas class="block"></canvas>
-                block 5 <canvas class="block"></canvas>
-                block 6 <canvas class="block"></canvas>
-                block 7 <canvas class="block"></canvas>
-                block 8 <canvas class="block"></canvas>
-                output <canvas class="output"></canvas>
-                -->
-            </div>
+            <h1>inside the transformer</h1>
+            <div id="animation_container">make a move to see the trace</div>
         </div>
     </div>
 </body>
