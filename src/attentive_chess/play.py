@@ -10,6 +10,7 @@ from pathlib import Path
 from time import monotonic
 
 from src.attentive_chess.engine import ChessEngine
+from src.attentive_chess.visualize import VisualHook
 
 import yaml
 
@@ -23,6 +24,7 @@ parser.add_argument('--from', dest='checkpoint', type=Path, required=True)
 args = parser.parse_args()
 
 engine = ChessEngine(args.checkpoint, temperature=0.005)
+visual = VisualHook(engine.model)
 
 info = yaml.safe_dump(engine.info_dict, sort_keys=False)
 
@@ -76,10 +78,15 @@ def move():
         started_at = monotonic()
 
     # engine move
-    if not board.is_game_over(): board.push(engine.play(board))
+    embeddings = None
+    if not board.is_game_over():
+        reply = engine.play(board)
+        idx = list(board.legal_moves).index(reply)
+        embeddings = visual.embeddings[idx].tolist()
+        board.push(reply)
     if board.is_game_over(): finished_at = monotonic()
 
-    return game_state()
+    return dict(game_state(), embeddings=embeddings)
 
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=8000, debug=True)

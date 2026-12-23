@@ -83,10 +83,57 @@
             }
 
             #animation_container {
+                display:grid;
+                place-content:center;
+                text-align:left;
+                gap:10px;
                 background-color:rgba(0,0,0,0.1);
                 width:600px;
                 height:600px;
                 border-radius:8px;
+                font-size:12px;
+            }
+
+            #animation_container #unit {
+                border:1px solid #000;
+                padding:0;
+                margin:0;
+            }
+
+            #animation_container #unit label {
+                display:block;
+            }
+
+            #animation_container canvas {
+                background-color:red;
+            }
+
+            #animation_container #blocks {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                border:1px solid red;
+                background-color:green;
+                gap: 10px;
+            }
+
+            canvas.input {
+                height:20px;
+                width:160px;
+            }
+
+            canvas.embeddings {
+                width:80px;
+                height:80px;
+            }
+
+            canvas.block {
+                width:40px;
+                height:40px;
+            }
+
+            canvas.output {
+                width:100px;
+                height:100px;
             }
         </style>
         <script>
@@ -156,6 +203,7 @@
                 }
 
                 const state = await response.json();
+                drawMatrix(document.getElementById('embeddings'), state.embeddings);
                 board.innerHTML = state.board;
                 board.inert = state.game_over;
                 setTimer(state.elapsed, state.game_over);
@@ -191,6 +239,39 @@
             <h1>visualization</h1>
             <div id="animation_container">
 
+                <div id="unit">
+                    <label>input tokens</label><canvas class="input"></canvas>
+                </div>
+
+                <div id="unit">
+                    <label>embeddings</label><canvas class="embeddings"></canvas>
+                </div>
+
+                <!--
+                embeddings <canvas class="embeddings"></canvas>
+                <div id="blocks">
+                    block 1 <canvas class="block"></canvas>
+                    block 2 <canvas class="block"></canvas>
+                    block 3 <canvas class="block"></canvas>
+                    block 4 <canvas class="block"></canvas>
+
+                    <div id="break"></div> 
+
+                    block 5 <canvas class="block"></canvas>
+                    block 6 <canvas class="block"></canvas>
+                    block 7 <canvas class="block"></canvas>
+                    block 8 <canvas class="block"></canvas>
+                </div>
+                block 1 <canvas class="block"></canvas>
+                block 2 <canvas class="block"></canvas>
+                block 3 <canvas class="block"></canvas>
+                block 4 <canvas class="block"></canvas>
+                block 5 <canvas class="block"></canvas>
+                block 6 <canvas class="block"></canvas>
+                block 7 <canvas class="block"></canvas>
+                block 8 <canvas class="block"></canvas>
+                output <canvas class="output"></canvas>
+                -->
             </div>
         </div>
     </div>
