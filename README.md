@@ -1,12 +1,14 @@
-# Attentive Chess: What elo can a transformer model hit?
+# Train and battle a Transformer Chess engine!
 
-A transformer model written from scratch to play Chess ♟️
+A transformer model written from scratch to play Chess, with a frontend to battle it! ♟️
 
 This repository holds a spirited recreation of the following paper: [Grandmaster-Level Chess Without Search (Ruoss et al. 2024)](https://arxiv.org/abs/2402.04494). I referenced the associated [google-deepmind/searchless_chess](https://github.com/google-deepmind/searchless_chess) repository, and I'm using their provided dataset.
 
 To practice the skill of implementing models from research papers, there is essentially **no AI output** in this repository. Everything written is my own, although I've used models for planning, conceptual help, and occasional bugfixes.
 
 **Note:** This README is still a draft, and I'm using it to keep notes as I work through the project.
+
+![](./images/website.png)
 
 ## Current progress
 
@@ -20,7 +22,18 @@ To practice the skill of implementing models from research papers, there is esse
 - [x] Rewrite `train.py` -- integrate dataset into torch DataLoader, modular training config, checkpoints
 - [x] Create `engine.py` -- use checkpoint to build model and offer methods to (1) analyze legal move probabilities on a board, and (2) sample from that distribution
 - [x] Small `eval.py` to evaluate given checkpoint on test data and compare with Stockfish
-- [ ] Make a small interactive web app to play against it!
+- [x] Make `play.py` to launch basic Flask instance with interactive Chess board
+- [x] Refine frontend a bit, print diagnostic information, allow for promotions, display material status
+
+## Visualization
+
+```
+(in)
+(embeddings)
+(block 0) ---> [head 0, ... ]
+(layer norm)
+(out)
+```
 
 ## Models
 

@@ -4,9 +4,10 @@ import argparse
 import chess
 import chess.svg
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 
 from pathlib import Path
+from time import monotonic
 
 from src.attentive_chess.engine import ChessEngine
 
@@ -14,27 +15,55 @@ import yaml
 
 
 app = Flask(__name__)
-#board = chess.Board()
-board = chess.Board('8/5P1P/8/8/5k2/8/8/6K1 w - - 0 1')
+board = chess.Board()
+started_at = finished_at = None
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--from', dest='checkpoint', type=Path, required=True)
 args = parser.parse_args()
 
-engine = ChessEngine(args.checkpoint)
+engine = ChessEngine(args.checkpoint, temperature=0.005)
 
 info = yaml.safe_dump(engine.info_dict, sort_keys=False)
 
 print(info)
 
+def game_state():
+    values = (0, 1, 3, 3, 5, 9, 0)  # indexed by chess piece type
+    material = sum(values[p.piece_type] * (1 if p.color else -1) for p in board.piece_map().values())
+
+    outcome = board.outcome()
+    if outcome is None:
+        status = 'check' if board.is_check() else ''
+    elif outcome.winner is None:
+        status = f"draw ({outcome.termination.name.lower().replace('_', ' ')})"
+    else:
+        status = 'checkmate — you win' if outcome.winner == chess.WHITE else 'checkmate — you lose'
+
+    svg = chess.svg.board(board, size=600,
+        lastmove=board.peek() if board.move_stack else None,
+        check=board.king(board.turn) if board.is_check() else None)
+    elapsed = (finished_at or monotonic()) - started_at if started_at is not None else None
+    return dict(board=svg, status=status, material=f'{material:+d}' if material else '0',
+                game_over=bool(outcome), elapsed=elapsed)
+
 @app.get('/')
 def index():
-    svg = chess.svg.board(board, size=600)
-    return render_template('index.html', board=svg, info=info)
+    return render_template('index.html', info=info, **game_state())
+
+@app.post('/restart')
+def restart():
+    global started_at, finished_at
+    board.reset()
+    started_at = finished_at = None
+    return redirect('/')
 
 @app.post('/move')
 def move():
+    global started_at, finished_at
     uci = request.json['move']
+    if board.is_game_over() or board.turn != chess.WHITE or uci == '0000':
+        return 'Illegal move', 400
 
     try:
         board.push_uci(uci)
@@ -43,10 +72,14 @@ def move():
             return 'Promotion required', 409
         return 'Illegal move', 400
 
-    # bot move
-    if not board.is_game_over(): board.push(engine.play(board, temperature=0.005))
+    if started_at is None:
+        started_at = monotonic()
 
-    return chess.svg.board(board, size=600)
+    # engine move
+    if not board.is_game_over(): board.push(engine.play(board))
+    if board.is_game_over(): finished_at = monotonic()
+
+    return game_state()
 
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=8000, debug=True)
