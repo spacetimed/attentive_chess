@@ -10,7 +10,7 @@
                 font-family:monospace;
                 padding:0;
                 margin:0;
-                background-color:#000;
+                background-color:#333333;
                 color:#fff;
             }
 
@@ -19,7 +19,7 @@
             }
 
             #info {
-                border:1px solid blue;
+                border:1px solid #fff;
             }
 
             #container {
@@ -33,10 +33,17 @@
 
             h1 {
                 font-size:18px;
-                font-weight:800;
                 text-align:center;
-                padding-top:12px;
-                border-bottom:1px solid #fff;
+                padding:20px;
+            }
+
+            pre {
+                font-size:10px;
+                margin-top:20px;
+                padding:8px;
+                font-weight:100;
+                width:200px;
+                background-color:#000;
             }
         </style>
         <script>
@@ -90,11 +97,11 @@
         </script>
     </head>
     <div id="container">
-        <h1>play chess vs a transformer</h1>
-        <pre id="info">{{ info }}</pre>
+        <h1>chess vs. transformer</h1>
         <div id="board">
             {{ board | safe }}
         </div>
+        <pre id="info">{{ info }}</pre>
         <dialog id="promotion">
             <form method="dialog">
                 <button value="q">♕</button>

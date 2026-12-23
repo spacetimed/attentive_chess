@@ -12,7 +12,7 @@ from src.attentive_chess.train import TrainConfig
 class ChessEngine:
     """Loads a checkpoint from trained model and provides the capability to play moves."""
 
-    def __init__(self, checkpoint_path: Path) -> None:
+    def __init__(self, checkpoint_path: Path, temperature: float = 0.0) -> None:
         checkpoint = torch.load(checkpoint_path, map_location='cpu')
         self.device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
 
@@ -31,10 +31,16 @@ class ChessEngine:
         self.model.to(self.device)
         self.model.eval()
 
+        self.temperature = temperature
+
+        num_params = sum([p.numel() for p in self.model.parameters()])
+
         self.info_dict = dict()
-        self.info_dict['model'] = model_config.__dict__
+        wrapped_model_dict = {'parameter_count': num_params}
+        wrapped_model_dict.update(model_config.__dict__)
+        self.info_dict['model'] = wrapped_model_dict 
         self.info_dict['train'] = train_config.__dict__
-        self.info_dict['misc'] = {'device': str(self.device)}
+        self.info_dict['misc'] = {'device': str(self.device), 'temperature': self.temperature}
 
         print(f'[model]')
         print(f'  parameter count:', sum([p.numel() for p in self.model.parameters()]))
@@ -61,15 +67,15 @@ class ChessEngine:
         
         return dict(zip(moves, scores.tolist()))
 
-    def play(self, board: chess.Board, temperature: float = 0.0) -> chess.Move:
+    def play(self, board: chess.Board) -> chess.Move:
         """Choose the best move from a board using analyze(board) randomly sampled with temperature (if temperature=0.0, sample max greedily; games will be deterministic)."""
 
         scores: dict[chess.Move, float] = self.analyze(board)
-        if temperature == 0.0: return max(scores, key=scores.__getitem__)
+        if self.temperature == 0.0: return max(scores, key=scores.__getitem__)
 
         moves = list(scores.keys())
         probs = torch.tensor(list(scores.values()))
-        distribution = torch.nn.functional.softmax(probs/temperature, dim=-1)
+        distribution = torch.nn.functional.softmax(probs/self.temperature, dim=-1)
         move_idx = int(torch.multinomial(distribution, num_samples=1).item())
 
         return moves[move_idx]
