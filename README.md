@@ -28,14 +28,18 @@ To practice the skill of implementing models from research papers, there is near
 
 ## Visualization
 
-(This section will be updated more, just some notes for myself atm)
+The `visualize.py` wrapper hooks into Torch and offers state information, which the `play.py` Flask server then passes to the `index.html` page. The following stages are visualized by the engine after aggregating all legal moves to be evaluated:
 
-```
-(in)
-(embeddings)
-(block 0) ---> [head 0, ... ]
-(out)
-```
+1. Tokenized input: `[B,T]`
+2. Embeddings: `[B,T,C]`
+3. Each block: `[B,T,C]`
+4. Logits: `[B,T,K]`
+5. Probabilities: `[B,K]` (last T idx for each B)
+6. Output Scores: `[B]` (pure probability score)
+
+I'm currently planning to have the following visualization rules:
+- for tensors of $\dim \le 2$, use a one-color heatmap
+- for tensors of $\dim > 2$, I plan to serialize the additional components into a more expressive `(r,g,b)` pair. There will likely only be 1 dimension (the `C` or `K` vectors above) to do this for.
 
 ## Models
 

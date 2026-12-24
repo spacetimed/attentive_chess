@@ -127,9 +127,12 @@
                 canvas.title = `${label} (${canvas.height} × ${canvas.width})`;
 
                 const ctx = canvas.getContext('2d');
-                const max = matrix.reduce((peak, row) => Math.max(peak, ...row.map(Math.abs)), 1e-8);
+                const rgb = Array.isArray(matrix[0][0]);
+                const max = rgb ? 1 : matrix.reduce((peak, row) => Math.max(peak, ...row.map(Math.abs)), 1e-8);
                 matrix.forEach((row, y) => row.forEach((value, x) => {
-                    if (label === 'input tokens') {
+                    if (rgb) {
+                        ctx.fillStyle = `rgb(${value.join(',')})`;
+                    } else if (label === 'input tokens') {
                         ctx.fillStyle = `hsl(${value * 137.5} 60% 65%)`;
                     } else {
                         ctx.fillStyle = value < 0 ? '#5599ff' : '#ff5555';
@@ -150,10 +153,11 @@
                 blocks.id = 'blocks';
                 trace.blocks.forEach((matrix, i) => blocks.append(renderUnit(`block ${i}`, matrix)));
                 panel.append(
-                    renderUnit('input tokens', trace.tokens, 6),
-                    renderUnit('embeddings', trace.embeddings, 3),
+                    renderUnit('input tokens', trace.input, 6),
+                    renderUnit('embeddings', trace.embed, 3),
                     blocks,
-                    renderUnit('output', trace.output, 4)
+                    renderUnit('logits', trace.logits, 3),
+                    renderUnit('probabilities', trace.probs ?? trace.output, 4)
                 );
             }
 
