@@ -91,11 +91,11 @@
                 padding:16px 28px;
                 box-sizing:border-box;
                 background-color:rgba(0,0,0,0.1);
-                min-height:600px;
+                min-height:1000px;
                 font-size:12px;
             }
 
-            #animation_container .unit { min-width:0; }
+            #animation_container .unit { min-width:0; position:relative; }
 
             #animation_container canvas {
                 display:block;
@@ -104,11 +104,29 @@
                 min-height:16px;
                 image-rendering:pixelated;
                 background:#111;
+                outline:1px solid #aaa;
+                cursor:crosshair;
+            }
+
+            .cell {
+                position:absolute;
+                pointer-events:none;
+                outline:1px solid white;
+                box-shadow:0 0 0 2px black;
+            }
+
+            .cell output {
+                position:fixed;
+                z-index:1;
+                white-space:nowrap;
+                background:#111;
+                border:1px solid #aaa;
+                padding:4px 6px;
             }
 
             #blocks {
                 display:grid;
-                grid-template-columns:repeat(4, minmax(0, 1fr));
+                grid-template-columns:repeat(2, minmax(0, 1fr));
                 gap:10px;
                 max-width:100%;
             }
@@ -117,48 +135,43 @@
             let from = null;
             let timer;
 
-            function renderUnit(label, matrix, zoom = 1) {
-                const unit = document.createElement('div');
-                unit.className = 'unit';
-                const canvas = document.createElement('canvas');
-                canvas.width = matrix[0].length;
-                canvas.height = matrix.length;
-                canvas.style.width = `${canvas.width * zoom}px`;
-                canvas.title = `${label} (${canvas.height} × ${canvas.width})`;
+            function drawMatrix(name, data, size=8)
+            {
+                rows = data.length
+                cols = data[0].length
 
+                // create div
+                const el = document.createElement('div');
+                el.className = 'unit';
+                
+                // create canvas
+                const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
-                const rgb = Array.isArray(matrix[0][0]);
-                const max = rgb ? 1 : matrix.reduce((peak, row) => Math.max(peak, ...row.map(Math.abs)), 1e-8);
-                matrix.forEach((row, y) => row.forEach((value, x) => {
-                    if (rgb) {
-                        ctx.fillStyle = `rgb(${value.join(',')})`;
-                    } else if (label === 'input tokens') {
-                        ctx.fillStyle = `hsl(${value * 137.5} 60% 65%)`;
-                    } else {
-                        ctx.fillStyle = value < 0 ? '#5599ff' : '#ff5555';
-                        ctx.globalAlpha = Math.sqrt(Math.abs(value) / max);
-                    }
-                    ctx.fillRect(x, y, 1, 1);
-                }));
-                unit.append(label, canvas);
-                return unit;
+                canvas.width = cols * size;
+                canvas.height = rows * size;
+
+                // draw
+                data.forEach((row, y) => {
+                    row.forEach((hex, x) => {
+                        ctx.fillStyle = hex;
+                        ctx.fillRect(x * size, y * size, size - 1, size - 1);
+                    });
+                });
+
+                el.append(name, canvas);
+                return el;
             }
 
             function renderTrace(trace) {
                 const panel = document.getElementById('animation_container');
                 panel.replaceChildren();
                 if (!trace) return;
-
-                const blocks = document.createElement('div');
-                blocks.id = 'blocks';
-                trace.blocks.forEach((matrix, i) => blocks.append(renderUnit(`block ${i}`, matrix)));
-                panel.append(
-                    renderUnit('input tokens', trace.input, 6),
-                    renderUnit('embeddings', trace.embed, 3),
-                    blocks,
-                    renderUnit('logits', trace.logits, 3),
-                    renderUnit('probabilities', trace.probs ?? trace.output, 4)
-                );
+                
+                for (const [k,v] of Object.entries(trace)) {
+                    if (!v) continue;
+                    console.log(`${k}: ${v}`);
+                    panel.append(drawMatrix(k, v));
+                }
             }
 
             function setTimer(elapsed, gameOver) {
@@ -232,6 +245,7 @@
                 setTimer(state.elapsed, state.game_over);
                 document.getElementById('status').textContent = state.status;
                 document.getElementById('balance').textContent = state.material;
+
                 renderTrace(state.trace);
             }
         </script>
