@@ -83,7 +83,7 @@ def move():
     last_trace = None
     if not board.is_game_over():
         reply = engine.play(board)
-        last_trace = visual.serialize()
+        last_trace = visual.trace()
         board.push(reply)
     if board.is_game_over(): finished_at = monotonic()
 
