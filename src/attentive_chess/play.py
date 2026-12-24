@@ -25,7 +25,7 @@ parser.add_argument('--from', dest='checkpoint', type=Path, required=True)
 args = parser.parse_args()
 
 engine = ChessEngine(args.checkpoint, temperature=0.005)
-visual = VisualHook(engine.model)
+visual = VisualHook(engine.model, engine.tokenizer)
 
 info = yaml.safe_dump(engine.info_dict, sort_keys=False)
 
